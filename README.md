@@ -26,7 +26,8 @@ Bluetooth search fallback for phones without NFC).
 ## Use
 
 - **Choose photo**, then **Send to frame**. A send takes about 9 seconds.
-- **Edit photo**: reposition the photo, draw, add text (8 fonts), add stickers.
+- **Edit photo**: reposition the photo, switch it to grayscale, draw, add text (8 fonts), add stickers.
+- The frame has no blue or green ink, so photos heavy in those colours often look better in grayscale.
 - **Preview** shows how the four inks will render the picture.
 - Tap the frame name to switch between frames, add another, rename or remove one.
 

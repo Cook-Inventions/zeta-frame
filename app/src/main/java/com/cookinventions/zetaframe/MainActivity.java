@@ -85,7 +85,7 @@ public class MainActivity extends Activity implements EditorView.Listener {
     private int stickerColor = 0xFFFF0000;
     private boolean stickerOutline = true;
     private GridLayout stickerGrid;
-    private TextView eraserBtn;
+    private TextView eraserBtn, grayBtn;
     private Switch darkSwitch;
     private SwatchRow drawSwatches;
 
@@ -130,7 +130,7 @@ public class MainActivity extends Activity implements EditorView.Listener {
         btnPreview.setOnClickListener(v -> showPreview());
         btnSend.setOnClickListener(v -> onSend());
         btnDone.setOnClickListener(v -> setMode(false));
-        btnUndo.setOnClickListener(v -> editor.undo());
+        btnUndo.setOnClickListener(v -> { editor.undo(); styleGray(); });
         findViewById(R.id.logo).setOnClickListener(v -> showAbout());
         findViewById(R.id.credit).setOnClickListener(v -> showAbout());
 
@@ -273,6 +273,7 @@ public class MainActivity extends Activity implements EditorView.Listener {
 
     private void selectTab(int t) {
         curTab = t;
+        styleGray();
         for (int i = 0; i < 4; i++) {
             boolean on = i == t;
             tabs[i].setBackgroundResource(on ? R.drawable.bg_tab_on : R.drawable.bg_tab_off);
@@ -310,10 +311,27 @@ public class MainActivity extends Activity implements EditorView.Listener {
         rot.setOnClickListener(v -> { if (needPhoto()) editor.photoRotate(); });
         rep.setOnClickListener(v -> pickPhoto());
         col.addView(r, new LinearLayout.LayoutParams(-1, -2));
-        TextView h = hint("Drag the photo to reposition it. Pinch with two fingers to zoom.");
-        h.setPadding(dp(2), dp(12), 0, 0);
-        col.addView(h);
+        LinearLayout r2 = row();
+        grayBtn = secondary("Grayscale");
+        grayBtn.setOnClickListener(v -> { if (needPhoto()) { editor.setPhotoGray(!editor.isPhotoGray()); styleGray(); } });
+        r2.addView(grayBtn, lp(-2, dp(40), 0, 0));
+        TextView h = hint("The frame has no blue or green ink. If the colours look wrong, try grayscale.");
+        h.setPadding(dp(12), 0, 0, 0);
+        r2.addView(h, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout.LayoutParams p2 = new LinearLayout.LayoutParams(-1, -2);
+        p2.topMargin = dp(10);
+        col.addView(r2, p2);
+        TextView h2 = hint("Drag the photo to move it. Pinch to zoom.");
+        h2.setPadding(dp(2), dp(8), 0, 0);
+        col.addView(h2);
         return col;
+    }
+    private void styleGray() {
+        if (grayBtn == null) return;
+        boolean on = editor.isPhotoGray();
+        grayBtn.setText(on ? "Grayscale: on" : "Grayscale");
+        grayBtn.setBackgroundResource(on ? R.drawable.bg_primary : R.drawable.bg_secondary);
+        grayBtn.setTextColor(on ? getColor(R.color.on_ink) : getColor(R.color.ink));
     }
     private boolean needPhoto() {
         if (editor.hasPhoto()) return true;
@@ -571,6 +589,7 @@ public class MainActivity extends Activity implements EditorView.Listener {
             Bitmap bmp = loadPhoto(data.getData(), 1800);
             if (bmp != null) {
                 editor.setPhoto(bmp);
+                styleGray();
                 if (!editing) setStatus("Looking good. Edit it, or send it to the frame.");
             } else toast("Could not open that image.");
         }

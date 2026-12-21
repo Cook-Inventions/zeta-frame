@@ -4,6 +4,8 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -76,6 +78,7 @@ public class EditorView extends View {
     private Bitmap photo;
     private float pScale = 1f, pCx = DW / 2f, pCy = DH / 2f;
     private int pRot;
+    private boolean photoGray;
     private Bitmap strokes;
     private Canvas strokesCv;
     private int strokesVersion;
@@ -87,7 +90,7 @@ public class EditorView extends View {
     private static class Snap {
         Bitmap strokes; int version;
         ArrayList<Item> items; int sel;
-        float pScale, pCx, pCy; int pRot;
+        float pScale, pCx, pCy; int pRot; boolean gray;
     }
     private final ArrayDeque<Snap> undo = new ArrayDeque<>();
 
@@ -99,6 +102,8 @@ public class EditorView extends View {
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint selPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint chrome = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final ColorMatrixColorFilter GRAY;
+    static { ColorMatrix m = new ColorMatrix(); m.setSaturation(0f); GRAY = new ColorMatrixColorFilter(m); }
     private final RectF dst = new RectF();
     private final RectF tmp = new RectF();
     private float viewScale = 1f;
@@ -149,6 +154,7 @@ public class EditorView extends View {
     public void setPhoto(Bitmap b) {
         photo = b;
         pRot = 0;
+        photoGray = false;
         photoFill();
     }
 
@@ -175,6 +181,15 @@ public class EditorView extends View {
         pRot = (pRot + 90) % 360;
         photoFill();
     }
+
+    /** Show (and send) the photo in greyscale. Drawing, text and stickers keep their inks. */
+    public void setPhotoGray(boolean g) {
+        if (g == photoGray) return;
+        pushUndo();
+        photoGray = g;
+        invalidate();
+    }
+    public boolean isPhotoGray() { return photoGray; }
 
     public void setPenColor(int c) { penColor = c; eraser = false; }
     public void setPenWidth(float w) { penWidth = w; }
@@ -228,7 +243,7 @@ public class EditorView extends View {
         }
         items.clear();
         items.addAll(s.items);
-        pScale = s.pScale; pCx = s.pCx; pCy = s.pCy; pRot = s.pRot;
+        pScale = s.pScale; pCx = s.pCx; pCy = s.pCy; pRot = s.pRot; photoGray = s.gray;
         select(s.sel >= 0 && s.sel < items.size() && tool == TOOL_OBJECTS ? items.get(s.sel) : null);
         invalidate();
     }
@@ -242,7 +257,7 @@ public class EditorView extends View {
         s.items = new ArrayList<>(items.size());
         for (Item it : items) s.items.add(it.copy());
         s.sel = items.indexOf(selected);
-        s.pScale = pScale; s.pCx = pCx; s.pCy = pCy; s.pRot = pRot;
+        s.pScale = pScale; s.pCx = pCx; s.pCy = pCy; s.pRot = pRot; s.gray = photoGray;
         undo.addLast(s);
         while (undo.size() > 12) undo.pollFirst();
         // the live list must not share Item objects with the snapshot
@@ -259,7 +274,7 @@ public class EditorView extends View {
     /** Hand the whole document to a recreated activity (e.g. after a theme switch). */
     public Object saveState() {
         return new Object[]{ photo, pScale, pCx, pCy, pRot, strokes, strokesVersion,
-                new ArrayList<>(items), new ArrayDeque<>(undo) };
+                new ArrayList<>(items), new ArrayDeque<>(undo), photoGray };
     }
     @SuppressWarnings("unchecked")
     public void restoreState(Object o) {
@@ -272,6 +287,7 @@ public class EditorView extends View {
         strokesVersion = (Integer) a[6];
         items.clear(); items.addAll((ArrayList<Item>) a[7]);
         undo.clear(); undo.addAll((ArrayDeque<Snap>) a[8]);
+        photoGray = (Boolean) a[9];
         selected = null;
         invalidate();
     }
@@ -285,6 +301,7 @@ public class EditorView extends View {
             c.translate(pCx, pCy);
             c.rotate(pRot);
             c.scale(pScale, pScale);
+            bmpPaint.setColorFilter(photoGray ? GRAY : null);
             c.drawBitmap(photo, -photo.getWidth() / 2f, -photo.getHeight() / 2f, bmpPaint);
             c.restore();
         } else if (onScreen && items.isEmpty() && strokesVersion == 0) {

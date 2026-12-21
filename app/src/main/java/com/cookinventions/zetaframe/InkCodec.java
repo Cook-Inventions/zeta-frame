@@ -49,15 +49,26 @@ public final class InkCodec {
                 float r = clamp(clamp(pr) + cur[e]);
                 float g = clamp(clamp(pg) + cur[e + 1]);
                 float b = clamp(clamp(pb) + cur[e + 2]);
-                int best = 0;
-                float bestD = Float.MAX_VALUE;
-                for (int c = 0; c < 4; c++) {
-                    float dr = r - INK_RGB[c][0], dg = g - INK_RGB[c][1], db = b - INK_RGB[c][2];
-                    float d = dr * dr + dg * dg + db * db;
-                    if (d < bestD) { bestD = d; best = c; }
+                int best;
+                float er, eg, eb;
+                int sr = (p >> 16) & 0xFF, sg = (p >> 8) & 0xFF, sb = p & 0xFF;
+                if (sr == sg && sg == sb) {
+                    // A neutral (grey) source pixel is rendered with black and white only, and passes
+                    // on a grey error, so greyscale pictures never pick up red or yellow speckle.
+                    float l = 0.299f * r + 0.587f * g + 0.114f * b;
+                    best = l < 128f ? BLACK : WHITE;
+                    er = eg = eb = l - (best == BLACK ? 0f : 255f);
+                } else {
+                    best = 0;
+                    float bestD = Float.MAX_VALUE;
+                    for (int c = 0; c < 4; c++) {
+                        float dr = r - INK_RGB[c][0], dg = g - INK_RGB[c][1], db = b - INK_RGB[c][2];
+                        float d = dr * dr + dg * dg + db * db;
+                        if (d < bestD) { bestD = d; best = c; }
+                    }
+                    er = r - INK_RGB[best][0]; eg = g - INK_RGB[best][1]; eb = b - INK_RGB[best][2];
                 }
                 codes[y * w + x] = (byte) best;
-                float er = r - INK_RGB[best][0], eg = g - INK_RGB[best][1], eb = b - INK_RGB[best][2];
                 spread(cur, e + dir * 3, er, eg, eb, 7f / 16f);
                 spread(next, e - dir * 3, er, eg, eb, 3f / 16f);
                 spread(next, e, er, eg, eb, 5f / 16f);
