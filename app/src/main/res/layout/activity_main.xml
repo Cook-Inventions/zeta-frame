@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:background="@color/paper">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingLeft="16dp"
+        android:paddingRight="6dp">
+        <ImageView android:id="@+id/logo" android:layout_width="30dp" android:layout_height="30dp"
+            android:src="@drawable/ci_gear" android:contentDescription="Cook Inventions" />
+        <TextView android:id="@+id/title" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:layout_marginLeft="10dp"
+            android:text="@string/app_name" android:textSize="21sp" android:textColor="@color/ink"
+            android:fontFamily="sans-serif-medium" />
+        <Switch android:id="@+id/darkSwitch" android:layout_width="wrap_content" android:layout_height="40dp"
+            android:layout_marginRight="10dp" android:text="Dark" android:textSize="13sp"
+            android:textColor="@color/ink_soft" android:switchPadding="8dp" />
+        <TextView android:id="@+id/btnUndo" style="@style/TopAction" android:text="Undo" android:visibility="gone" />
+        <TextView android:id="@+id/btnDone" style="@style/TopAction" android:text="Done"
+            android:textColor="@color/accent" android:visibility="gone" />
+    </LinearLayout>
+
+    <com.cookinventions.zetaframe.EditorView
+        android:id="@+id/editor"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- HOME -->
+    <LinearLayout android:id="@+id/homePanel"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:background="@drawable/bg_sheet"
+        android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingTop="14dp" android:paddingBottom="8dp">
+
+        <TextView android:id="@+id/frameChip" android:layout_width="wrap_content" android:layout_height="34dp"
+            android:layout_gravity="center_horizontal" android:layout_marginBottom="8dp" android:gravity="center"
+            android:paddingLeft="16dp" android:paddingRight="16dp" android:text="Add your frame" android:textSize="13sp"
+            android:textColor="@color/ink" android:fontFamily="sans-serif-medium" android:background="@drawable/bg_secondary"
+            android:clickable="true" />
+        <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:minLines="1" android:textSize="13sp" android:textColor="@color/ink_soft"
+            android:text="Pick a photo, dress it up, send it to the frame." />
+        <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:max="100" android:visibility="gone" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="48dp"
+            android:orientation="horizontal" android:layout_marginTop="12dp">
+            <TextView android:id="@+id/btnPhoto" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+                android:gravity="center" android:text="Choose photo" android:textSize="14sp" android:textColor="@color/ink"
+                android:fontFamily="sans-serif-medium" android:background="@drawable/bg_secondary" android:clickable="true" />
+            <TextView android:id="@+id/btnEdit" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+                android:layout_marginLeft="8dp" android:gravity="center" android:text="Edit photo" android:textSize="14sp"
+                android:textColor="@color/ink" android:fontFamily="sans-serif-medium" android:background="@drawable/bg_secondary" android:clickable="true" />
+            <TextView android:id="@+id/btnPreview" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+                android:layout_marginLeft="8dp" android:gravity="center" android:text="Preview" android:textSize="14sp"
+                android:textColor="@color/ink" android:fontFamily="sans-serif-medium" android:background="@drawable/bg_secondary" android:clickable="true" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/btnSend" android:layout_width="match_parent" android:layout_height="54dp"
+            android:layout_marginTop="10dp" android:gravity="center" android:text="Send to frame" android:textSize="17sp"
+            android:textColor="@color/on_ink" android:fontFamily="sans-serif-medium" android:background="@drawable/bg_primary" android:clickable="true" />
+
+        <LinearLayout android:id="@+id/credit" android:layout_width="wrap_content" android:layout_height="34dp"
+            android:layout_gravity="center_horizontal" android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingLeft="12dp" android:paddingRight="12dp" android:clickable="true"
+            android:background="?android:attr/selectableItemBackgroundBorderless">
+            <ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ci_gear" />
+            <TextView android:id="@+id/creditText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginLeft="6dp" android:text="Cook Inventions" android:textSize="12sp" android:textColor="@color/ink_soft" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- EDIT -->
+    <LinearLayout android:id="@+id/editPanel"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:background="@drawable/bg_sheet" android:visibility="gone"
+        android:paddingTop="10dp" android:paddingBottom="6dp">
+
+        <LinearLayout android:id="@+id/selBar" android:layout_width="match_parent" android:layout_height="40dp"
+            android:orientation="horizontal" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp"
+            android:layout_marginBottom="6dp" android:visibility="gone" />
+
+        <FrameLayout android:id="@+id/optHost" android:layout_width="match_parent" android:layout_height="124dp"
+            android:paddingLeft="14dp" android:paddingRight="14dp" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:paddingLeft="10dp" android:paddingRight="10dp" android:layout_marginTop="4dp">
+            <TextView android:id="@+id/tabPhoto" style="@style/Tab" android:text="Photo" />
+            <TextView android:id="@+id/tabDraw" style="@style/Tab" android:text="Draw" />
+            <TextView android:id="@+id/tabText" style="@style/Tab" android:text="Text" />
+            <TextView android:id="@+id/tabStickers" style="@style/Tab" android:text="Stickers" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

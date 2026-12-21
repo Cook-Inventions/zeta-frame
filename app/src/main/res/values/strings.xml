@@ -1,0 +1,4 @@
+<resources>
+    <!-- Rename the app here: this one line changes the name everywhere. -->
+    <string name="app_name">ZetaFrame</string>
+</resources>
